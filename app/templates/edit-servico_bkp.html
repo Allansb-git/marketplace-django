@@ -1,0 +1,33 @@
+{% extends 'template.html' %}
+
+{% block titulo %} Novo Serviço {% endblock %}
+
+{% block conteudo %}
+<section class="pagina-formulario">
+    <h2>Editar Serviço</h2>
+    <p class="subtitulo-padrao">Atualize as informações do serviço.</p>
+
+    <form class="formulario-padrao" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            {% if field.name == 'ativo' %}
+                <p class="campo-checkbox">
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field.errors }}
+                </p>
+            {% else %}
+                <p class="campo-padrao">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                </p>
+            {% endif %}
+        {% endfor %}
+        <div class="acoes-formulario">
+            <button type="submit" class="botao-padrao botao-azul">Salvar</button>
+            <a href="{% url 'servicos' %}" class="link-padrao">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}    

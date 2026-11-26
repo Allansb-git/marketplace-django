@@ -1,0 +1,18 @@
+{% extends 'template.html' %}
+
+{% block titulo %}Mensagens de Contato{% endblock %}
+
+{% block conteudo %}
+<section class="admin-lista-page">
+    <div class="section-heading"><div><p class="eyebrow">GESTÃO</p><h2>Mensagens recebidas</h2><p>{{ contatos|length }} contato(s) registrado(s)</p></div></div>
+    <div class="tabela-container"><table class="tabela-dados">
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Mensagem</th><th>Ação</th></tr></thead>
+        <tbody>
+            {% for contato in contatos %}
+            <tr><td>{{ contato.nome }}</td><td><a href="mailto:{{ contato.email }}">{{ contato.email }}</a></td><td>{{ contato.telefone|default:'-' }}</td><td>{{ contato.mensagem }}</td><td><form method="post" action="{% url 'excluir_contato' contato.id %}">{% csrf_token %}<button class="btn btn-vermelho" type="submit">Excluir</button></form></td></tr>
+            {% empty %}<tr><td colspan="5">Nenhuma mensagem recebida.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+    <a class="link-voltar" href="{% url 'dashboard' %}">Voltar ao dashboard</a>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'template.html' %}
+
+{% block titulo %}Editar Integrante{% endblock %}
+
+{% block conteudo %}
+<section class="contato-container">
+    <p class="eyebrow">NOSSA EQUIPE</p><h2>Editar integrante</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-azul">Salvar alterações</button><a href="{% url 'integrantes' %}" class="btn-cancelar">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

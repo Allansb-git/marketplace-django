@@ -1,0 +1,27 @@
+{% extends 'template.html' %}
+
+{% block titulo %} Login {% endblock %}
+
+{% block conteudo %}
+<section class="pagina-formulario">
+    <h2>Login</h2>
+    <p class="subtitulo-padrao">Entre com seu usuário e senha.</p>
+
+    <form class="formulario-padrao" method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="erro-geral">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            <p class="campo-padrao">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </p>
+        {% endfor %}
+        <div class="acoes-formulario">
+            <button type="submit" class="botao-padrao botao-azul">Entra</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

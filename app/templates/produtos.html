@@ -1,0 +1,47 @@
+{% extends 'template.html' %}
+
+{% block titulo %}Ofertas | Marketplace{% endblock %}
+
+{% block conteudo %}
+
+<section class="catalogo-intro">
+    <p class="eyebrow">CATÁLOGO</p>
+    <h2>Ofertas para o seu próximo projeto</h2>
+    <p>Serviços cadastrados no marketplace e produtos de referência de lojas parceiras.</p>
+</section>
+
+<section class="catalogo-section">
+    <div class="section-heading"><div><p class="eyebrow">DISPONÍVEIS NO MARKETPLACE</p><h2>Serviços</h2></div><span>{{ servicos|length }} ofertas</span></div>
+    <div class="cards-container catalogo-grid">
+        {% for serv in servicos %}
+        <article class="card produto-card">
+            {% if serv.imagem %}<img src="{{ serv.imagem.url }}" alt="{{ serv.nome }}" loading="lazy">{% else %}<div class="sem-imagem">Serviço digital</div>{% endif %}
+            <div class="produto-conteudo">
+                <p class="eyebrow">{{ serv.categoria.nome|default:'SERVIÇO' }}</p>
+                <h3>{{ serv.nome }}</h3>
+                <p>{{ serv.descricao|default:'Conheça esta oferta e converse com nossa equipe sobre seu projeto.' }}</p>
+                <strong>R$ {{ serv.preco }}</strong>
+            </div>
+            {% if is_cliente %}
+                <form method="post" action="{% url 'comprar_servico' serv.id %}" class="produto-acao">{% csrf_token %}<button class="btn btn-verde" type="submit">Comprar</button></form>
+            {% elif not user.is_authenticated %}
+                <div class="produto-acao"><a class="btn btn-verde" href="{% url 'login' %}?next={% url 'produtos' %}">Entrar para comprar</a></div>
+            {% endif %}
+        </article>
+        {% empty %}<p class="resumo">Ainda não há serviços disponíveis.</p>{% endfor %}
+    </div>
+</section>
+
+<section class="catalogo-section parceiros-section">
+    <div class="section-heading"><div><p class="eyebrow">REFERÊNCIAS EXTERNAS</p><h2>Produtos de lojas parceiras</h2></div></div>
+    {% if api_indisponivel %}<p class="aviso-api">O catálogo parceiro está temporariamente indisponível. As ofertas do marketplace continuam disponíveis.</p>{% endif %}
+    <div class="cards-container catalogo-grid">
+        {% for prod in produtos_api %}
+        <article class="card produto-card">
+            <img src="{{ prod.image }}" alt="{{ prod.title }}" loading="lazy">
+            <div class="produto-conteudo"><p class="eyebrow">{{ prod.category|default:'PARCEIRO' }}</p><h3>{{ prod.title }}</h3><p>{{ prod.description|truncatechars:130 }}</p><strong>US$ {{ prod.price }}</strong></div>
+        </article>
+        {% empty %}{% if not api_indisponivel %}<p class="resumo">Nenhum produto externo encontrado.</p>{% endif %}{% endfor %}
+    </div>
+</section>
+{% endblock %}

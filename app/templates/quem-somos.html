@@ -1,0 +1,26 @@
+{% extends 'template.html' %}
+
+{% block titulo %}Quem Somos | Marketplace{% endblock %}
+
+{% block conteudo %}
+<section class="pagina-institucional">
+    <p class="eyebrow">NOSSA HISTÓRIA</p>
+    <h2>Conectamos pessoas e boas ideias.</h2>
+    <p class="institucional-lead">Somos um marketplace de serviços digitais criado para aproximar clientes de profissionais e soluções para seus projetos.</p>
+    <div class="institucional-texto">
+        <p>Acreditamos que encontrar um parceiro confiável deve ser simples. Reunimos ofertas em um catálogo claro, com informações para comparar e decidir com segurança.</p>
+        <p>Nosso time trabalha para tornar cada etapa mais próxima: da descoberta da oferta ao acompanhamento dos pedidos.</p>
+    </div>
+</section>
+<section class="equipe-publica">
+    <div class="section-heading"><div><p class="eyebrow">PESSOAS POR TRÁS DA PLATAFORMA</p><h2>Quem faz parte da equipe</h2></div></div>
+    <div class="cards-container">
+        {% for integrante in integrantes %}
+        <article class="card integrante-card">
+            {% if integrante.foto_url %}<img src="{{ integrante.foto_url }}" alt="Foto de {{ integrante.nome }}" loading="lazy">{% else %}<div class="sem-imagem">{{ integrante.nome|first|upper }}</div>{% endif %}
+            <h3>{{ integrante.nome }}</h3><p><strong>{{ integrante.cargo }}</strong></p><p>{{ integrante.biografia }}</p>
+        </article>
+        {% empty %}<p class="resumo">A equipe estará disponível aqui quando o banco remoto estiver conectado.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

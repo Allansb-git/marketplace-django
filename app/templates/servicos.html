@@ -1,0 +1,99 @@
+{% extends 'template.html' %}
+
+{% block titulo %} Serviços {% endblock %}
+
+{% block conteudo %}
+<div class="pagina-servicos">
+
+    <h2 class="titulo-secao">Nossos Serviços</h2>
+
+<div class="barra-acoes">
+    {% if is_admin %}<a href="{% url 'addServico' %}" class="btn btn-verde">+ Novo serviço</a>{% endif %}
+</div>
+
+{% if tem_servicos %}
+    <div class="resumo">
+        <span>{{ total_servicos }} resultado(s) para os filtros atuais</span>
+        {% if is_admin %}
+            <span>Catálogo: {{ total_catalogo }}</span>
+            <span>Ativos: {{ servicos_ativos }}</span>
+            <span>Inativos: {{ servicos_inativos }}</span>
+        {% else %}
+            <span>Serviços disponíveis: {{ total_catalogo }}</span>
+        {% endif %}
+        {% if mais_barato %}
+            <span>Menor preço na seleção: {{ mais_barato.nome }} - R$ {{ mais_barato.preco }}</span>
+        {% endif %}
+        {% if mais_caro %}
+            <span>Maior preço na seleção: {{ mais_caro.nome }} - R$ {{ mais_caro.preco }}</span>
+        {% endif %}
+    </div>
+{% else %}
+    <p class="resumo">Nenhum serviço encontrado</p>
+{% endif %}
+
+<div class="filtros">
+    <h3>Buscar e filtrar serviços</h3>
+    <form method="get" class="filtros-servicos">
+        <label>Nome do serviço
+            <input type="search" name="busca" maxlength="100" placeholder="Digite o nome"
+                   value="{{ busca }}">
+        </label>
+        <label>Categoria
+            <select name="categoria">
+                <option value="">Todas as categorias</option>
+                {% for categoria_item in categorias %}
+                    <option value="{{ categoria_item.id }}" {% if categoria == categoria_item.id|stringformat:'s' %}selected{% endif %}>{{ categoria_item.nome }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Faixa de preço
+            <select name="preco">
+                <option value="">Todas as faixas</option>
+                <option value="baixo" {% if preco == 'baixo' %}selected{% endif %}>Até R$ 500</option>
+                <option value="medio" {% if preco == 'medio' %}selected{% endif %}>R$ 501 a R$ 1.500</option>
+                <option value="alto" {% if preco == 'alto' %}selected{% endif %}>Acima de R$ 1.500</option>
+            </select>
+        </label>
+        <label>Ordenar por
+            <select name="ordem">
+                <option value="nome" {% if ordem == 'nome' %}selected{% endif %}>Nome</option>
+                <option value="menor" {% if ordem == 'menor' %}selected{% endif %}>Menor preço</option>
+                <option value="maior" {% if ordem == 'maior' %}selected{% endif %}>Maior preço</option>
+            </select>
+        </label>
+        <div class="filtros-acoes">
+            <button type="submit" class="btn btn-azul">Aplicar filtros</button>
+            <a href="{% url 'servicos' %}" class="btn btn-cinza">Limpar</a>
+        </div>
+    </form>
+</div>
+
+<div class="cards-container servicos-grid">
+    {% for serv in servicos %}
+    <div class="card">
+        {% if serv.imagem %}
+            <img src="{{ serv.imagem.url }}" alt="{{ serv.nome }}">
+        {% else %}
+            <div class="sem-imagem">Sem imagem</div>
+        {% endif %}
+
+        <h3>{{ serv.nome }}</h3>
+        {% if is_admin and not serv.ativo %}<span class="status-inativo">Inativo</span>{% endif %}
+        <p>{{ serv.descricao }}</p>
+        <strong>R$ {{ serv.preco }}</strong>
+
+        {% if is_admin %}
+        <div class="card-acoes">
+            <a href="{% url 'editServico' serv.id %}" class="btn btn-azul">Editar</a>
+            <form method="post" action="{% url 'delServico' serv.id %}" onsubmit="return confirm('Excluir este serviço?')">
+                {% csrf_token %}<button type="submit" class="btn btn-vermelho">Excluir</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+
+{% endblock %}

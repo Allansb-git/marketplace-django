@@ -1,0 +1,44 @@
+{% extends 'template.html' %}
+
+{% block titulo %} Editar Serviço {% endblock %}
+
+{% block conteudo %}
+<div class="contato-container">
+    <h2>Editar Serviço</h2>
+    <p class="subtitulo">Atualize as informações do serviço</p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% if field.name == 'imagem' %}
+                <p>
+                    <label for="{{ field.id_for_label }}">Imagem</label>
+                    {% if form.instance.imagem %}
+                        <img src="{{ form.instance.imagem.url }}"
+                             alt="{{ form.instance.nome }}"
+                             class="imagem-atual">
+                    {% endif %}
+                    <input type="file" name="{{ field.name }}"
+                           id="{{ field.id_for_label }}" accept="image/*">
+                    {{ field.errors }}
+                </p>
+            {% elif field.name == 'ativo' %}
+                <p class="campo-check">
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                </p>
+            {% else %}
+                <p>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                </p>
+            {% endif %}
+        {% endfor %}
+
+        <button type="submit" class="btn-azul">Salvar</button>
+        <a href="{% url 'servicos' %}" class="btn-cancelar">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'template.html' %}
+
+{% block titulo %} Integrantes {% endblock %}
+
+{% block conteudo %}
+<div class="pagina-servicos">
+    <h2 class="titulo-secao">Integrantes</h2>
+
+    <div class="barra-acoes">
+        <a href="{% url 'addIntegrante' %}" class="btn btn-verde">Novo integrante</a>
+    </div>
+
+    <div class="cards-container integrantes-grid">
+        {% for integrante in integrantes %}
+            <div class="card integrante-card">
+                {% if integrante.foto_url %}
+                    <img src="{{ integrante.foto_url }}" alt="Foto de {{ integrante.nome }}"
+                         loading="lazy">
+                {% else %}
+                    <div class="sem-imagem" aria-label="Sem foto">{{ integrante.nome|first|upper }}</div>
+                {% endif %}
+
+                <h3>{{ integrante.nome }}</h3>
+                <p><b>{{ integrante.cargo }}</b></p>
+                <p>{{ integrante.biografia }}</p>
+
+                <div class="card-acoes">
+                    <a href="{% url 'editIntegrante' integrante.id %}" class="btn btn-azul">Editar</a>
+                    <form method="POST" action="{% url 'delIntegrante' integrante.id %}"
+                          onsubmit="return confirm('Deseja realmente excluir?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-vermelho">Excluir</button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <p class="resumo">Nenhum integrante cadastrado.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

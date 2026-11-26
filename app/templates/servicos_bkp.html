@@ -1,0 +1,94 @@
+{% extends 'template.html' %}
+
+{% block titulo %} Serviços {% endblock %}
+
+{% block conteudo %}
+<div class="pagina-servicos">
+    <h2 class="titulo-secao">Nossos Serviços</h2>
+
+{% if tem_servicos %}
+    <p class="resumo">{{ total_servicos }} serviço(s) encontrado(s)</p>
+    
+    {% if mais_barato %}
+        <p class="resumo">Menor preço: {{ mais_barato.nome }} - R$ {{ mais_barato.preco }}</p>
+    {% endif %}
+
+    {% if mais_caro %}
+        <p class="resumo">Maior preço: {{ mais_caro.nome }} - R$ {{ mais_caro.preco }}</p>
+    {% endif %}
+          
+{% else %}
+    <p class="resumo">Nenhum serviço encontrado</p>
+{% endif %}    
+
+    <div class="barra-acoes">
+        <a href="{% url 'addServico' %}" class="btn btn-verde">+ Add Serviço</a>
+    </div>
+
+
+<div class="tabela-container">
+<table class="tabela-padrao">
+    <thead>
+        <tr>
+            <th>Serviços</th>
+            <th>Descrição</th>
+            <th>Preço</th>
+            <th>Imagem</th>
+            <th colspan="2">Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for serv in servicos %}
+        <tr>
+            <td>{{ serv.nome }}</td>
+            <td>{{ serv.descricao }}</td>
+            <td>R$ {{ serv.preco }}</td>
+            <td>
+                {% if serv.imagem %}
+                    <img src="{{ serv.imagem.url }}" alt="{{ serv.nome }}" width="80">
+                {% else %}
+                    Sem imagem
+                {% endif %}
+            </td>
+
+            <td>
+                <a href="{% url 'editServico' serv.id %}" class="btn btn-azul">Editar</a>
+            </td>
+            <td>
+                <a href="{% url 'delServico' serv.id %}" class="btn btn-vermelho">Excluir</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">Nenhum serviço para exibir.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>    
+</div>
+
+<section class="filtros">
+<h3>Buscar Serviço</h3>
+
+<form method="GET" class="form-busca">
+    <input type="text" name="busca" placeholder="Digite o nome do serviço" value="{{ busca|default:'' }}">
+    <button type="submit" class="btn btn-azul">Buscar</button>
+</form>
+
+<h3>Filtrar por Categoria</h3>
+
+{% for categoria_item in categorias %}
+    <a href="?categoria={{ categoria_item.id }}" class="btn btn-cinza">{{ categoria_item.nome }}</a>
+{% endfor %}
+
+<h3>Ordenar</h3>
+<a href="?ordem=menor" class="btn btn-cinza">Menor preço</a>
+<a href="?ordem=maior" class="btn btn-cinza">Maior preço</a>
+<a href="?ordem=nome" class="btn btn-cinza">Nome</a>
+
+<div class="limpar">
+    <a href="{% url 'servicos' %}" class="btn btn-vermelho">Limpar filtros</a>
+</div>
+</section>
+</div>
+{% endblock %}

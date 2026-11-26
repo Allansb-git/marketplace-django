@@ -1,0 +1,33 @@
+{% extends 'template.html' %}
+
+{% block conteudo %}
+<div class="contato-container contato-publico">
+    <p class="eyebrow">FALE CONOSCO</p>
+    <h2>Entre em contato</h2>
+    <p class="subtitulo">Envie suas dúvidas, sugestões ou solicitações. Não é necessário entrar na conta.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Enviar mensagem</button>
+    </form>
+</div>
+<script>
+const telefoneInput = document.querySelector('[data-phone-mask="br"]');
+if (telefoneInput) {
+    telefoneInput.addEventListener('input', () => {
+        const digitos = telefoneInput.value.replace(/\D/g, '').slice(0, 11);
+        if (!digitos) {
+            telefoneInput.value = '';
+            return;
+        }
+        const ddd = digitos.slice(0, 2);
+        const numero = digitos.slice(2);
+        let formatado = `(${ddd}`;
+        if (digitos.length >= 2) formatado += ')';
+        if (numero) formatado += ` ${numero.slice(0, numero.length > 8 ? 5 : 4)}`;
+        if (numero.length > 4) formatado += `-${numero.slice(numero.length > 8 ? 5 : 4)}`;
+        telefoneInput.value = formatado;
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261106e">
+</head>
+<body>
+    {% with pagina=request.resolver_match.url_name %}
+    <header class="site-header">
+        <h1>
+            <a href="{% url 'index' %}" class="logo">
+                <span class="logo-marca">M</span>
+                Marketplace
+            </a>
+        </h1>
+        <button class="nav-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Abrir menu">
+            <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="nav-toggle-label">Menu</span>
+        </button>
+        <nav id="primary-navigation">
+            <a href="{% url 'quem_somos' %}" {% if pagina == 'quem_somos' %}class="ativo"{% endif %}>Quem Somos</a>
+            <a href="{% url 'produtos' %}" {% if pagina == 'produtos' %}class="ativo"{% endif %}>Produtos</a>
+            <a href="{% url 'novo_contato' %}" {% if pagina == 'novo_contato' %}class="ativo"{% endif %}>Contato</a>
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                    <a href="{% url 'dashboard' %}" {% if pagina == 'dashboard' %}class="ativo"{% endif %}>Dashboard</a>
+                    <a href="{% url 'integrantes' %}">Equipe</a>
+                    <a href="{% url 'servicos' %}">Serviços</a>
+                    <a href="{% url 'gerenciar_contatos' %}" {% if pagina == 'gerenciar_contatos' %}class="ativo"{% endif %}>Mensagens recebidas</a>
+                    <a href="{% url 'relatorios' %}">Relatórios</a>
+                    <a href="{% url 'admin:index' %}">Admin</a>
+                {% else %}<a href="{% url 'dashboard' %}" {% if pagina == 'dashboard' %}class="ativo"{% endif %}>Dashboard</a>{% endif %}
+                <form method="post" action="{% url 'logout' %}" class="nav-form">
+                    {% csrf_token %}<button type="submit" class="nav-sair">Sair</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="nav-destaque">Entrar</a>
+            {% endif %}
+        </nav>
+    </header>
+    {% endwith %}
+
+<main>
+    {% if messages %}
+        <div class="mensagens" role="status">
+            {% for message in messages %}<p class="mensagem mensagem-{{ message.tags }}">{{ message }}</p>{% endfor %}
+        </div>
+    {% endif %}
+    {% block conteudo %}
+    {% endblock %}
+</main>
+
+<script>
+const siteHeader = document.querySelector('.site-header');
+const navToggle = document.querySelector('.nav-toggle');
+
+if (siteHeader && navToggle) {
+    siteHeader.classList.add('mobile-menu-ready');
+
+    const setMenuOpen = (isOpen) => {
+        siteHeader.classList.toggle('menu-open', isOpen);
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+        navToggle.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
+        navToggle.querySelector('.nav-toggle-label').textContent = isOpen ? 'Fechar' : 'Menu';
+    };
+
+    navToggle.addEventListener('click', () => {
+        setMenuOpen(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    siteHeader.querySelector('nav').addEventListener('click', (event) => {
+        if (event.target.closest('a')) setMenuOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenuOpen(false);
+    });
+
+    window.matchMedia('(min-width: 721px)').addEventListener('change', (event) => {
+        if (event.matches) setMenuOpen(false);
+    });
+}
+</script>
+
+</body>
+</html>

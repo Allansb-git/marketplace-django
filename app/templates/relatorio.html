@@ -1,0 +1,91 @@
+{% extends 'template.html' %}
+
+{% block titulo %}Relatórios | Marketplace{% endblock %}
+
+{% block conteudo %}
+<section class="relatorios-page">
+    <div class="relatorios-heading">
+        <div><p class="eyebrow">ANÁLISE DE DADOS</p><h2>Relatórios de serviços</h2><p>Acompanhe o volume, a disponibilidade e a distribuição de preços do catálogo.</p></div>
+        <a class="btn btn-cinza" href="{% url 'servicos' %}">Voltar aos serviços</a>
+    </div>
+
+    <section class="relatorio-indicadores" aria-label="Indicadores dos serviços">
+        <article class="indicador"><span>CADASTRADOS</span><strong>{{ total_servicos }}</strong><small>Serviços no catálogo</small></article>
+        <article class="indicador"><span>DISPONÍVEIS</span><strong>{{ servicos_ativos }}</strong><small>{{ percentual_ativos }}% do total</small></article>
+        <article class="indicador"><span>INATIVOS</span><strong>{{ servicos_inativos }}</strong><small>Ocultos dos clientes</small></article>
+        <article class="indicador indicador-preco"><span>PREÇO MÉDIO</span><strong>R$ {{ preco_medio|floatformat:2 }}</strong><small>Considerando todo o catálogo</small></article>
+        <article class="indicador"><span>CATEGORIAS ATIVAS</span><strong>{{ total_categorias }}</strong><small>Disponíveis para classificação</small></article>
+    </section>
+
+    <section class="relatorio-graficos" aria-label="Gráficos de serviços">
+        <article class="relatorio-grafico relatorio-grafico-categorias">
+            <div class="relatorio-bloco-titulo"><p class="eyebrow">DISTRIBUIÇÃO</p><h3>Serviços por categoria</h3></div>
+            <div class="grafico-area" id="areaCategorias"><canvas id="graficoCategorias" role="img" aria-label="Gráfico de serviços por categoria"></canvas>
+                <div class="grafico-fallback">
+                    {% for categoria in categorias %}<div class="barra-linha"><span>{{ categoria.nome }}</span><div class="barra-trilho"><i style="width: {{ categoria.percentual }}%"></i></div><strong>{{ categoria.quantidade }}</strong></div>
+                    {% empty %}<p>Cadastre serviços para visualizar a distribuição por categoria.</p>{% endfor %}
+                </div>
+            </div>
+        </article>
+        <article class="relatorio-grafico relatorio-grafico-status">
+            <div class="relatorio-bloco-titulo"><p class="eyebrow">DISPONIBILIDADE</p><h3>Status dos serviços</h3></div>
+            <div class="grafico-area grafico-status" id="areaStatus"><canvas id="graficoStatus" role="img" aria-label="Gráfico de serviços ativos e inativos"></canvas>
+                <div class="status-fallback"><div class="status-trilho"><i style="width: {{ percentual_ativos }}%"></i></div><div><span><i class="legenda-ativo"></i>Ativos <strong>{{ servicos_ativos }}</strong></span><span><i class="legenda-inativo"></i>Inativos <strong>{{ servicos_inativos }}</strong></span></div></div>
+            </div>
+        </article>
+        <article class="relatorio-grafico relatorio-grafico-faixas">
+            <div class="relatorio-bloco-titulo"><p class="eyebrow">VALOR</p><h3>Serviços por faixa de preço</h3></div>
+            <div class="grafico-area" id="areaFaixas"><canvas id="graficoFaixas" role="img" aria-label="Gráfico de serviços por faixa de preço"></canvas>
+                <div class="grafico-fallback">
+                    {% for faixa in faixas_preco %}<div class="barra-linha"><span>{{ faixa.nome }}</span><div class="barra-trilho"><i style="width: {{ faixa.percentual }}%"></i></div><strong>{{ faixa.quantidade }}</strong></div>{% endfor %}
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="relatorio-tabela">
+        <div class="relatorio-bloco-titulo"><p class="eyebrow">VISÃO DO CATÁLOGO</p><h3>Serviços de maior valor</h3></div>
+        <div class="tabela-container"><table class="tabela-dados">
+            <thead><tr><th>Serviço</th><th>Categoria</th><th>Status</th><th>Preço</th></tr></thead>
+            <tbody>{% for servico in servicos_destaque %}<tr><td>{{ servico.nome }}</td><td>{{ servico.categoria.nome|default:'Sem categoria' }}</td><td>{% if servico.ativo %}<span class="status-relatorio ativo">Ativo</span>{% else %}<span class="status-relatorio inativo">Inativo</span>{% endif %}</td><td>R$ {{ servico.preco }}</td></tr>
+            {% empty %}<tr><td colspan="4">Nenhum serviço cadastrado.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
+</section>
+
+{{ chart_data|json_script:'dados-relatorio' }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const dadosRelatorio = JSON.parse(document.getElementById('dados-relatorio').textContent);
+if (window.Chart) {
+    const cores = ['#79658f', '#e8d68e', '#a994c5', '#c4b3de', '#f5e9b5', '#554368'];
+    const criarGrafico = (areaId, canvasId, configuracao) => {
+        const area = document.getElementById(areaId);
+        new Chart(document.getElementById(canvasId), configuracao);
+        area.classList.add('com-grafico');
+    };
+
+    if (dadosRelatorio.categorias.labels.length) {
+        criarGrafico('areaCategorias', 'graficoCategorias', {
+            type: 'bar',
+            data: { labels: dadosRelatorio.categorias.labels, datasets: [{ label: 'Serviços', data: dadosRelatorio.categorias.valores, backgroundColor: cores, borderRadius: 4 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    }
+    if (dadosRelatorio.status.valores.some(Boolean)) {
+        criarGrafico('areaStatus', 'graficoStatus', {
+            type: 'doughnut',
+            data: { labels: dadosRelatorio.status.labels, datasets: [{ data: dadosRelatorio.status.valores, backgroundColor: ['#79658f', '#e8d68e'], borderWidth: 0 }] },
+            options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+    if (dadosRelatorio.faixas.valores.some(Boolean)) {
+        criarGrafico('areaFaixas', 'graficoFaixas', {
+            type: 'bar',
+            data: { labels: dadosRelatorio.faixas.labels, datasets: [{ label: 'Serviços', data: dadosRelatorio.faixas.valores, backgroundColor: '#79658f', borderRadius: 4 }] },
+            options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    }
+}
+</script>
+{% endblock %}

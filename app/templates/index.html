@@ -1,0 +1,43 @@
+{% extends 'template.html' %}
+
+{% block titulo %}Marketplace{% endblock %}
+
+{% block conteudo %}
+<section class="marketplace-hero">
+   <div>
+      <p class="eyebrow">MARKETPLACE DE SERVIÇOS</p>
+      <h2>Boas ideias encontram quem sabe realizá-las.</h2>
+      <p>Descubra serviços digitais de profissionais independentes, compare opções e acompanhe suas compras em um só lugar.</p>
+      <a class="btn btn-verde" href="{% url 'produtos' %}">Explorar ofertas</a>
+   </div>
+   <div class="hero-selo" aria-hidden="true"><span>FEITO PARA</span><strong>novos<br>projetos</strong><span>IDEIAS EM MOVIMENTO</span></div>
+</section>
+
+<section class="intro-marketplace">
+   <p class="eyebrow">COMO FUNCIONA</p>
+   <h2>Encontre o parceiro certo para tirar seu projeto do papel.</h2>
+   <div class="marketplace-passos">
+      <article><span>01</span><h3>Explore</h3><p>Navegue por serviços digitais cadastrados e produtos de referência de lojas parceiras.</p></article>
+      <article><span>02</span><h3>Escolha</h3><p>Veja preços e descrições com clareza antes de adicionar uma oferta local aos seus pedidos.</p></article>
+      <article><span>03</span><h3>Acompanhe</h3><p>Crie sua conta para consultar os itens que escolheu no seu espaço de cliente.</p></article>
+   </div>
+</section>
+
+<section class="home-ofertas">
+   <div class="section-heading"><div><p class="eyebrow">SELEÇÃO DA CASA</p><h2>Ofertas em destaque</h2></div><a class="link-voltar" href="{% url 'produtos' %}">Ver catálogo</a></div>
+   <div class="cards-container catalogo-grid">
+      {% for serv in destaques %}
+      <article class="card produto-card">
+         {% if serv.imagem %}<img src="{{ serv.imagem.url }}" alt="{{ serv.nome }}" loading="lazy">{% else %}<div class="sem-imagem">Serviço digital</div>{% endif %}
+         <div class="produto-conteudo"><p class="eyebrow">{{ serv.categoria.nome|default:'SERVIÇO' }}</p><h3>{{ serv.nome }}</h3><p>{{ serv.descricao|default:'Uma oferta para seu próximo projeto.'|truncatechars:100 }}</p><strong>R$ {{ serv.preco }}</strong></div>
+      </article>
+      {% empty %}<p class="resumo">As ofertas cadastradas aparecerão aqui.</p>{% endfor %}
+   </div>
+</section>
+
+<section class="home-cta">
+   <div><p class="eyebrow">UMA EQUIPE PRÓXIMA</p><h2>Conheça quem faz acontecer.</h2></div>
+   <a class="btn btn-azul" href="{% url 'quem_somos' %}">Quem somos</a>
+</section>
+{% endblock %}
+

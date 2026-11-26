@@ -1,0 +1,17 @@
+{% extends 'template.html' %}
+
+{% block titulo %} Criar Conta {% endblock %}
+
+{% block conteudo %}
+<section class="contato-container">
+    <p class="eyebrow">NOVO USUÁRIO</p>
+    <h2>Crie sua conta</h2>
+    <p class="subtitulo">Cadastre-se para comprar serviços e acompanhar seus pedidos.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-verde">Criar minha conta</button>
+    </form>
+    <p class="conta-voltar">Já tem uma conta? <a href="{% url 'login' %}">Entrar</a></p>
+</section>
+{% endblock %}

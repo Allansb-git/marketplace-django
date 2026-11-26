@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">Marketplace</a></div>
+{% endblock %}
+
+{% block userlinks %}
+{{ block.super }}
+ | <a href="{% url 'dashboard' %}">Dashboard</a>
+ | <a href="{% url 'gerenciar_contatos' %}" class="admin-message-link">Mensagens recebidas</a>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+	#logout-form button {
+		border: 1px solid #e5a9b0;
+		border-radius: 6px;
+		background: #f1c8cc;
+		color: #6a3037;
+		font-weight: 700;
+	}
+	#logout-form button:hover {
+		background: #e5a9b0;
+		color: #6a3037;
+	}
+</style>
+{% endblock %}

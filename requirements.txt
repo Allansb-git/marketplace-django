@@ -1,0 +1,10 @@
+Django>=6.1,<6.2
+djangorestframework>=3.18,<4
+Pillow>=11
+python-dotenv>=1
+supabase>=2
+requests>=2
+gunicorn>=23
+whitenoise>=6.9
+dj-database-url>=2.3
+psycopg[binary]>=3.2

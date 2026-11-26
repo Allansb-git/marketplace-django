@@ -1,0 +1,47 @@
+{% extends 'template.html' %}
+
+{% block titulo %}  Dashboard {% endblock %}
+
+{% block conteudo %}
+
+<section class="dashboard-boas-vindas">
+    <p class="eyebrow">{% if is_admin %}ÁREA ADMINISTRATIVA{% else %}ÁREA DO CLIENTE{% endif %}</p>
+    <h2>Olá, {{ user.first_name|default:user.username }}.</h2>
+    <p>{% if is_admin %}Acesse as ferramentas de gestão do marketplace.{% else %}Acompanhe sua conta e os pedidos realizados no marketplace.{% endif %}</p>
+</section>
+
+<section class="dashboard-grid" aria-label="Seções do dashboard">
+    <a class="dashboard-card" href="{% url 'perfil' %}">
+        <span class="eyebrow">MINHA CONTA</span><h3>Editar perfil</h3>
+        <p>Atualize seus dados pessoais e altere sua senha.</p>
+    </a>
+    {% if is_admin %}
+    <a class="dashboard-card" href="{% url 'gerenciar_contatos' %}">
+        <span class="eyebrow">ATENDIMENTO</span><h3>Contatos</h3>
+        <p>Consulte e remova mensagens recebidas pelo formulário.</p>
+    </a>
+    <a class="dashboard-card" href="{% url 'servicos' %}">
+        <span class="eyebrow">CATÁLOGO</span><h3>Serviços</h3>
+        <p>Gerencie serviços, filtros e dados do catálogo.</p>
+    </a>
+    <a class="dashboard-card" href="{% url 'integrantes' %}">
+        <span class="eyebrow">EQUIPE</span><h3>Equipe</h3>
+        <p>Cadastre e atualize integrantes da equipe.</p>
+    </a>
+    <a class="dashboard-card" href="{% url 'relatorios' %}">
+        <span class="eyebrow">ANÁLISE</span><h3>Relatórios</h3>
+        <p>Analise indicadores e gráficos dos serviços.</p>
+    </a>
+    {% else %}
+    <a class="dashboard-card" href="{% url 'meus_pedidos' %}">
+        <span class="eyebrow">COMPRAS</span><h3>Meus pedidos</h3>
+        <p>Consulte os produtos adicionados aos seus pedidos.</p>
+    </a>
+    <a class="dashboard-card" href="{% url 'produtos' %}">
+        <span class="eyebrow">CATÁLOGO</span><h3>Explorar produtos</h3>
+        <p>Veja as ofertas do marketplace e continue comprando.</p>
+    </a>
+    {% endif %}
+</section>
+
+{% endblock %}

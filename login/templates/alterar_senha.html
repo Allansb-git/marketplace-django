@@ -1,0 +1,17 @@
+{% extends 'template.html' %}
+
+{% block titulo %}Alterar Senha {% endblock %}
+
+{% block conteudo %}
+<section class="contato-container">
+    <p class="eyebrow">SEGURANÇA DA CONTA</p>
+    <h2>Alterar senha</h2>
+    <p class="subtitulo">Use uma senha forte que você não utiliza em outros serviços.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-azul">Salvar nova senha</button>
+    </form>
+    <p class="conta-voltar"><a href="{% url 'perfil' %}">Voltar ao perfil</a></p>
+</section>
+{% endblock %}

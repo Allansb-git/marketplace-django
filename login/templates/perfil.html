@@ -1,0 +1,22 @@
+{% extends 'template.html' %}
+
+{% block titulo %} Perfil {% endblock %}
+
+
+{% block conteudo %}
+<section class="contato-container">
+    <p class="eyebrow">MINHA CONTA</p>
+    <h2>Editar perfil</h2>
+    <p class="subtitulo">Visualize e atualize suas informações cadastrais.</p>
+    <form method="post">
+        {% csrf_token %}
+        <p>{{ form.nome.label_tag }}{{ form.nome }}{{ form.nome.errors }}</p>
+        <p>{{ form.sobrenome.label_tag }}{{ form.sobrenome }}{{ form.sobrenome.errors }}</p>
+        <p>{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</p>
+        <button type="submit" class="btn-azul">Salvar alterações</button>
+    </form>
+    <div class="conta-acoes"><p><span>Segurança da conta</span><a class="btn btn-azul" href="{% url 'alterar_senha' %}">Alterar senha</a></p></div>
+    <p class="conta-voltar"><a href="{% url 'dashboard' %}">Voltar ao dashboard</a></p>
+</section>
+{% endblock %}
+
